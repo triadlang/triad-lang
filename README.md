@@ -1,20 +1,3 @@
-rebuilding study qrv0/triad -> triadlang/triad
-
-New :
-- gitHub.com/triadlang/triadlang (programming language) [rebuilding]
-- github.com/triadlang/pde 
-- github.com/triadlang/physics
-- github.com/triadlang/machine-learning [rebuilding]
-- github.com/triadlang/QuantumMechanics [building]
-- GitHub.com/triadlang/lab [rebuilng]
-- github.com/triadlang/triad [rebuilding]
-
-Old  :
-- github.com/andujarleo/mnls
-- github.com/qrv0/triad/ (study)
-- gitHub.com/triadlang/triad-lang (programming language)
-- github.com/andujarleo/triad-lab
-- GitHub.com/triadlango/tri
 
 ```
        ████████╗██████╗ ██╗ █████╗ ██████╗
@@ -66,7 +49,7 @@ your .tri file  ──▶  field evolves (P1 + P2 + P3)  ──▶  measurements
 
 </div>
 
-TriadLang Proprietary Source-Available License
+TriadLang Proprietary ~ License
 
 Copyright © 2026 triadlang.
 All rights reserved.
