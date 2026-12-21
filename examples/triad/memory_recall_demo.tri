@@ -1,9 +1,0 @@
-import triad.memory as mem;
-
-let hm = mem.HopfieldMemory();
-hm.store_pattern();
-hm.store_pattern();
-
-let result = hm.recall_with_seed(0, 8.0);
-print("best match index: " + str(result["best_match"]));
-print("best overlap: " + str(result["best_overlap"]));

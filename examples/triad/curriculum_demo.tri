@@ -1,9 +1,0 @@
-import triad as triad;
-import triad.curriculum as curr;
-
-let params = triad.regime("B0", N=64);
-let schedule = curr.SigmaSchedule(0.7, 1.8, "triad", 6, 0.5);
-let result = curr.run_curriculum(params, schedule, 2.0, false);
-
-print("steps: " + str(result.n_steps));
-print("final crystallinity: " + str(result.final_observables["crystallinity"]));
