@@ -92,7 +92,7 @@ class TriadCompiler:
     def _cache_path(self, filepath: str) -> str | None:
         if filepath == '<triad>' or not os.path.isfile(filepath):
             return None
-        d = os.path.join(os.path.dirname(os.path.abspath(filepath)), '__triadcache__')
+        d = os.path.join(os.path.dirname(os.path.abspath(filepath)), '~triadcache~')
         name = os.path.basename(filepath)
         return os.path.join(d, name + 'c')
 
