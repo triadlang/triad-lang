@@ -162,7 +162,7 @@ def _install_registry(source: str, modules_dir: str, registry_dir: str | None=No
     return name
 
 def _clean_git_meta(pkg_dir: str):
-    for sub in ['.git', '__pycache__', '__triadcache__']:
+    for sub in ['~triadcache~']:
         p = os.path.join(pkg_dir, sub)
         if os.path.isdir(p):
             shutil.rmtree(p)
