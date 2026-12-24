@@ -178,7 +178,6 @@ def spectrum(psi_or_result, dx=None):
     if dx is None:
         raise ValueError('dx required when passing raw psi array')
     k, S = power_spectrum(psi, dx)
-    # pós-processamento no hospedeiro: mesma exibição em qualquer backend.
     return {'k': _asnumpy(k), 'S': _asnumpy(S)}
 
 def pr(psi_or_result, dx=None):
