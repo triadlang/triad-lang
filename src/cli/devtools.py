@@ -17,7 +17,7 @@ def _tri_files(root: str) -> dict[str, float]:
         out[root] = os.stat(root).st_mtime
         root = os.path.dirname(root) or '.'
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in ('__pycache__', '__triadcache__', '.git')]
+        dirnames[:] = [d for d in dirnames if d not in ('~triadcache~')]
         for fn in filenames:
             if fn.endswith('.tri'):
                 p = os.path.join(dirpath, fn)
@@ -92,7 +92,7 @@ def cmd_watch(args) -> int:
             if clear:
                 os.system('cls' if os.name == 'nt' else 'clear')
             stamp = time.strftime('%H:%M:%S')
-            print(f'── triad watch · {stamp} · {subcmd} {entry} ──')
+            print(f'~ triad watch · {stamp} · {subcmd} {entry} ~')
             last_rc = _run_child(subcmd, entry)
             status = 'ok' if last_rc == 0 else f'exit {last_rc}'
             print(f'── {status} · saved? I re-run ──')
