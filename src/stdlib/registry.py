@@ -187,7 +187,7 @@ def publish_package(project_dir: str='.', registry_dir: str | None=None) -> str:
     _SENSITIVE_NAMES = ('.env', '.env.local', '.env.production', 'secrets.json', '.secrets')
     _SENSITIVE_SUFFIXES = ('.pem', '.key', '.p12', '.pfx')
     for item in os.listdir(project_dir):
-        if item in (MODULES_DIR, '.git', '__pycache__', '__triadcache__', MANIFEST_FILE, '.gitignore'):
+        if item in (MODULES_DIR,'~triadcache~'):
             continue
         if item.startswith('.') or item in _SENSITIVE_NAMES or item.endswith(_SENSITIVE_SUFFIXES):
             continue
