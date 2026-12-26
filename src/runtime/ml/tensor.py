@@ -667,28 +667,26 @@ def exp(t: TriadTensor) -> TriadTensor:
 
 def log(t: TriadTensor) -> TriadTensor:
     t = _ensure_tensor(t)
-    xc = np.maximum(t._data, 1e-30)
-    out = TriadTensor(np.log(xc))
+    out = TriadTensor(np.log(t._data))
     if _ENABLE_GRAD and t._requires_grad:
         out._requires_grad = True
         out._children = [t]
 
         def _back(g):
-            sg = g / xc
+            sg = g / t._data
             t._grad = sg if t._grad is None else t._grad + sg
         out._grad_fn = _back
     return out
 
 def sqrt(t: TriadTensor) -> TriadTensor:
     t = _ensure_tensor(t)
-    xc = np.maximum(t._data, 0.0)
-    out = TriadTensor(np.sqrt(xc))
+    out = TriadTensor(np.sqrt(t._data))
     if _ENABLE_GRAD and t._requires_grad:
         out._requires_grad = True
         out._children = [t]
 
         def _back(g):
-            sg = g / (2 * np.maximum(out._data, 1e-30))
+            sg = g / (2 * out._data)
             t._grad = sg if t._grad is None else t._grad + sg
         out._grad_fn = _back
     return out

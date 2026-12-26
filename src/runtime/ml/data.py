@@ -13,8 +13,7 @@ class Dataset:
             y = y._data
         self.x = np.asarray(x, dtype=np.float64)
         self.y = np.asarray(y, dtype=np.float64) if y is not None else None
-        if self.y is not None and self.x.shape[0] != self.y.shape[0]:
-            raise ValueError(f'Dataset x/y size mismatch: {self.x.shape[0]} vs {self.y.shape[0]}')
+        assert self.x.shape[0] == self.y.shape[0] if self.y is not None else True
 
     def __len__(self):
         return self.x.shape[0]
@@ -29,16 +28,18 @@ class Dataset:
         return tensor(self.x[idx])
 
     def shuffle(self, seed=None):
-        rng = np.random.default_rng(seed)
-        perm = rng.permutation(len(self))
+        if seed is not None:
+            np.random.seed(seed)
+        perm = np.random.permutation(len(self))
         self.x = self.x[perm]
         if self.y is not None:
             self.y = self.y[perm]
 
     def split(self, ratio=0.8, seed=None):
-        rng = np.random.default_rng(seed)
+        if seed is not None:
+            np.random.seed(seed)
         n = len(self)
-        perm = rng.permutation(n)
+        perm = np.random.permutation(n)
         split = int(n * ratio)
         train_idx = perm[:split]
         val_idx = perm[split:]

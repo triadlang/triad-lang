@@ -4,7 +4,6 @@ from runtime.ml.tensor import (
     TriadTensor,
     bmm,
     layer_norm,
-    mse_loss,
     relu,
     sigmoid,
     softmax,
@@ -33,27 +32,17 @@ class Module:
 
     def parameters(self) -> list[Parameter]:
         params = []
-        seen: set[int] = set()
-
-        def _collect(v):
+        for v in self.__dict__.values():
             if isinstance(v, Parameter):
-                if id(v) not in seen:
-                    seen.add(id(v))
-                    params.append(v)
+                params.append(v)
             elif isinstance(v, Module):
-                for p in v.parameters():
-                    if id(p) not in seen:
-                        seen.add(id(p))
-                        params.append(p)
+                params.extend(v.parameters())
             elif isinstance(v, (list, tuple)):
                 for item in v:
-                    _collect(item)
-            elif isinstance(v, dict):
-                for item in v.values():
-                    _collect(item)
-
-        for v in self.__dict__.values():
-            _collect(v)
+                    if isinstance(item, Parameter):
+                        params.append(item)
+                    elif isinstance(item, Module):
+                        params.extend(item.parameters())
         return params
 
     def zero_grad(self):
@@ -62,7 +51,7 @@ class Module:
 
     def to(self, device: str) -> Module:
 
-        from triad import ntri as _onp
+        import numpy as _onp
 
         from runtime.ml.tensor import _coerce, _is_cuda_array
 
@@ -357,10 +346,7 @@ class Embedding(Module):
 
             def _back(g):
                 wg = np.zeros_like(w._data)
-                D = wg.shape[1] if wg.ndim > 1 else 1
-                idx_f = ids.ravel() if isinstance(ids, np.ndarray) else np.asarray(ids).ravel()
-                g_f = g.reshape((g.size // D, D)) if isinstance(g, np.ndarray) and g.ndim > 2 else g
-                np.add.at(wg, idx_f, g_f)
+                np.add.at(wg, ids, g)
                 w._grad = wg if w._grad is None else w._grad + wg
             out._grad_fn = _back
         return out
@@ -1288,8 +1274,8 @@ def rope_apply(x: TriadTensor, positions, base: float = 10000.0) -> TriadTensor:
     freqs = 1.0 / (base ** (xp.arange(0, head_dim, 2, dtype=xp.float64) / head_dim))
     theta = xp.asarray(positions)[:, None].astype(xp.float64) * freqs[None, :]
 
-    cos_t = xp.cos(theta).astype(xp.float64)[None, :, None, :]
-    sin_t = xp.sin(theta).astype(xp.float64)[None, :, None, :]
+    cos_t = xp.cos(theta).astype(xp.float32)[None, :, None, :]
+    sin_t = xp.sin(theta).astype(xp.float32)[None, :, None, :]
     cos_f = TriadTensor(xp.concatenate([cos_t, cos_t], axis=-1))
     sin_f = TriadTensor(xp.concatenate([sin_t, sin_t], axis=-1))
     x1 = _slice_lastdim(x, 0, half)
