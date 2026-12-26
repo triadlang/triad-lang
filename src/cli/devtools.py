@@ -17,7 +17,7 @@ def _tri_files(root: str) -> dict[str, float]:
         out[root] = os.stat(root).st_mtime
         root = os.path.dirname(root) or '.'
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in ('~triadcache~')]
+        dirnames[:] = [d for d in dirnames if d not in ('__pycache__', '__triadcache__', '.git')]
         for fn in filenames:
             if fn.endswith('.tri'):
                 p = os.path.join(dirpath, fn)
@@ -51,15 +51,7 @@ def cmd_watch(args) -> int:
         if a == '--cmd' and i + 1 < len(args):
             subcmd = args[i + 1]; i += 2
         elif a == '--interval' and i + 1 < len(args):
-            try:
-                interval = float(args[i + 1])
-            except ValueError:
-                print(f'watch: invalid --interval {args[i + 1]!r}', file=sys.stderr)
-                return 1
-            if not interval >= 0.05:
-                print('watch: --interval must be >= 0.05', file=sys.stderr)
-                return 1
-            i += 2
+            interval = float(args[i + 1]); i += 2
         elif a == '--no-clear':
             clear = False; i += 1
         else:
@@ -92,7 +84,7 @@ def cmd_watch(args) -> int:
             if clear:
                 os.system('cls' if os.name == 'nt' else 'clear')
             stamp = time.strftime('%H:%M:%S')
-            print(f'~ triad watch · {stamp} · {subcmd} {entry} ~')
+            print(f'── triad watch · {stamp} · {subcmd} {entry} ──')
             last_rc = _run_child(subcmd, entry)
             status = 'ok' if last_rc == 0 else f'exit {last_rc}'
             print(f'── {status} · saved? I re-run ──')
@@ -106,7 +98,7 @@ def cmd_watch(args) -> int:
         print('\nwatch: stopped')
         return 0 if (last_rc in (0, None)) else last_rc
 
-_BUNDLE_PACKAGES = ('frontend', 'runtime', 'compiler', 'stdlib', 'cli', 'adapters', 'embed', 'triad')
+_BUNDLE_PACKAGES = ('frontend', 'runtime', 'compiler', 'stdlib', 'cli', 'adapters', 'embed')
 
 _MAIN_PY = '''\
 import os
@@ -116,14 +108,14 @@ import zipfile
 
 def _extract_app(tmp):
     here = os.path.dirname(os.path.abspath(__file__))
-    if os.path.isdir(here):
+    if os.path.isdir(here):                      # rodando descompactado
         src = os.path.join(here, "app")
         for fn in os.listdir(src):
             with open(os.path.join(src, fn), "rb") as f:
                 data = f.read()
             with open(os.path.join(tmp, fn), "wb") as f:
                 f.write(data)
-    else:
+    else:                                        # rodando do .pyz
         with zipfile.ZipFile(here) as z:
             for info in z.infolist():
                 if info.filename.startswith("app/") and not info.is_dir():
